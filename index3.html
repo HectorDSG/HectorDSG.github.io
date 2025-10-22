@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Página Simple - HTML + CSS + JS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f7f7fb;
+      --card: #ffffff;
+      --text: #222;
+      --accent: #0366d6;
+    }
+    [data-theme="dark"] {
+      --bg: #0f1720;
+      --card: #0b1220;
+      --text: #e6eef8;
+      --accent: #58a6ff;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    header h1 { font-size: 1.6rem; }
+    nav a { color: var(--accent); text-decoration: none; margin-left: 10px; font-weight:600; }
+    nav a:hover { text-decoration: underline; }
+
+    main {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 10px;
+      box-shadow: 0 8px 22px rgba(10,10,30,0.06);
+    }
+
+    .controls { display:flex; gap:10px; align-items:center; }
+
+    button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    button.secondary {
+      background: transparent;
+      border: 1px solid rgba(0,0,0,0.08);
+      color: var(--text);
+    }
+
+    form {
+      margin-top: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    input[type="text"], input[type="email"], textarea {
+      width: 100%;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      background: transparent;
+      color: var(--text);
+    }
+
+    footer { text-align:center; margin-top:12px; color: #888; font-size:0.9rem; }
+
+    @media (max-width:520px) {
+      header { flex-direction: column; align-items: flex-start; gap:8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="page">
+    <header>
+      <div>
+        <h1>Mi página interactiva</h1>
+        <nav>
+          <a href="#inicio">Inicio</a>
+          <a href="#servicios">Servicios</a>
+          <a href="#contacto">Contacto</a>
+        </nav>
+      </div>
+
+      <div class="controls">
+        <button id="themeToggle">Modo oscuro</button>
+        <button class="secondary" id="showAlert">Saludo</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="inicio">
+        <h2>Bienvenido</h2>
+        <p>Esta versión incluye JavaScript para añadir interactividad (cambiar tema, validar formulario, mensajes).</p>
+      </section>
+
+      <section id="servicios">
+        <h2>Servicios</h2>
+        <ul>
+          <li>Diseño</li>
+          <li>Desarrollo</li>
+          <li>Soporte</li>
+        </ul>
+      </section>
+
+      <section id="contacto">
+        <h2>Contacto</h2>
+        <p>Completa el formulario para enviar un mensaje:</p>
+
+        <form id="contactForm" novalidate>
+          <input type="text" id="name" placeholder="Tu nombre" required>
+          <input type="email" id="email" placeholder="Tu correo" required>
+          <textarea id="message" rows="4" placeholder="Tu mensaje" required></textarea>
+          <div style="display:flex;gap:8px;">
+            <button type="submit">Enviar</button>
+            <button type="button" class="secondary" id="resetBtn">Limpiar</button>
+          </div>
+        </form>
+
+        <p id="formMsg" aria-live="polite" style="margin-top:8px;color:var(--accent);"></p>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2025 Mi página interactiva</p>
+    </footer>
+  </div>
+
+  <script>
+    // Referencias a elementos
+    const themeBtn = document.getElementById('themeToggle');
+    const page = document.getElementById('page');
+    const showAlertBtn = document.getElementById('showAlert');
+    const contactForm = document.getElementById('contactForm');
+    const resetBtn = document.getElementById('resetBtn');
+    const formMsg = document.getElementById('formMsg');
+
+    // Alternar tema claro/oscuro guardando preferencia en localStorage
+    function setTheme(isDark) {
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      themeBtn.textContent = isDark ? 'Modo claro' : 'Modo oscuro';
+      localStorage.setItem('prefersDark', isDark ? '1' : '0');
+    }
+
+    // Inicializar según preferencia
+    const prefersDark = localStorage.getItem('prefersDark') === '1';
+    setTheme(prefersDark);
+
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') !== 'dark';
+      setTheme(isDark);
+    });
+
+    // Botón saludo simple
+    showAlertBtn.addEventListener('click', () => {
+      alert('¡Hola al mejor Grupo de Informática para la Administración!  😊');
+    });
+
+    // Form: validación simple y "simulación" de envío
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      formMsg.textContent = '';
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const message = document.getElementById('message').value.trim();
+
+      if (!name || !email || !message) {
+        formMsg.style.color = 'crimson';
+        formMsg.textContent = 'Por favor llena todos los campos antes de enviar.';
+        return;
+      }
+
+      // validación simple de email
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        formMsg.style.color = 'crimson';
+        formMsg.textContent = 'Introduce un correo válido.';
+        return;
+      }
+
+      // Simulamos envío
+      formMsg.style.color = 'green';
+      formMsg.textContent = 'Mensaje enviado correctamente (simulado). ¡Gracias!';
+      contactForm.reset();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      contactForm.reset();
+      formMsg.textContent = '';
+    });
+  </script>
+</body>
+</html>
